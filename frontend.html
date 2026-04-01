@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ArborCo — Urban Tree Maintenance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+ 
+  <!-- ============================================================
+       FRONTEND — Urban Tree Maintenance Website
+       File     : frontend.html
+       Author   : [Member 1 Name] — UI/UX & Frontend Development
+       Role     : Handles all visual layout, styling, animations,
+                  form rendering, and client-side API communication
+       Tech     : HTML5, CSS3, Vanilla JavaScript (Fetch API)
+       Backend  : Communicates with backend.js (Node.js / Express)
+                  via REST API calls to http://localhost:3000
+  ================================================================ -->
+ 
+  <style>
+    /* ─── CSS VARIABLES ─────────────────────────────────────────── */
+    :root {
+      --green-deep:  #1a2e1a;
+      --green-mid:   #2d5a27;
+      --green-light: #4a8a3e;
+      --green-pale:  #d4e8c2;
+      --green-mist:  #f2f7ee;
+      --bark:        #6b4c2a;
+      --bark-light:  #c4a882;
+      --cream:       #faf8f3;
+      --ink:         #1c1c1a;
+      --muted:       #6b6b62;
+      --gold:        #c8a94a;
+      --white:       #ffffff;
+      --danger:      #c0392b;
+      --success:     #27ae60;
+    }
+ 
+    /* ─── RESET & BASE ──────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+    img { max-width: 100%; display: block; }
+    a  { text-decoration: none; }
+ 
+    /* ─── UTILITY ───────────────────────────────────────────────── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--green-light);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.9rem;
+    }
+    .section-label::before { content: ''; width: 22px; height: 1px; background: currentColor; }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      line-height: 1.15;
+      color: var(--green-deep);
+      letter-spacing: -0.02em;
+    }
+    h2 em { font-style: italic; color: var(--green-light); }
+ 
+    /* ─── BUTTONS ───────────────────────────────────────────────── */
+    .btn-primary {
+      display: inline-block;
+      background: var(--green-mid);
+      color: var(--white);
+      padding: 0.85rem 2rem;
+      border-radius: 3rem;
+      font-weight: 500;
+      font-size: 0.93rem;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--green-deep); transform: translateY(-1px); }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: var(--green-mid);
+      font-weight: 500;
+      font-size: 0.93rem;
+      transition: gap 0.2s;
+    }
+    .btn-ghost::after { content: '→'; }
+    .btn-ghost:hover  { gap: 0.65rem; }
+ 
+    /* ─── SCROLL REVEAL ─────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.1s; }
+    .d2 { transition-delay: 0.2s; }
+    .d3 { transition-delay: 0.3s; }
+    .d4 { transition-delay: 0.4s; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════════════════════════ */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 999;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.3rem 4rem;
+      background: rgba(250,248,243,0.93);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(74,138,62,0.1);
+      transition: box-shadow 0.3s;
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      color: var(--green-deep);
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--green-light); font-style: italic; }
+    nav ul { list-style: none; display: flex; gap: 2.4rem; }
+    nav ul a {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    nav ul a:hover { color: var(--green-light); }
+    .nav-cta {
+      background: var(--green-mid) !important;
+      color: var(--white) !important;
+      padding: 0.55rem 1.3rem;
+      border-radius: 2rem;
+    }
+    .nav-cta:hover { background: var(--green-deep) !important; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 78px;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 5rem 3.5rem 5rem 5rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--green-mist);
+      border: 1px solid var(--green-pale);
+      color: var(--green-mid);
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.38rem 1rem;
+      border-radius: 2rem;
+      width: fit-content;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green-light); }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 4.5vw, 4.2rem);
+      line-height: 1.06;
+      color: var(--green-deep);
+      letter-spacing: -0.02em;
+      margin-bottom: 1.4rem;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    h1 em { font-style: italic; color: var(--green-light); }
+    .hero-desc {
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.72;
+      color: var(--muted);
+      max-width: 430px;
+      margin-bottom: 2.4rem;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(74,138,62,0.15);
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+    .stat-num  { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--green-deep); line-height: 1; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.3rem; font-weight: 300; letter-spacing: 0.04em; }
+ 
+    .hero-right { position: relative; overflow: hidden; }
+    .hero-img-wrap {
+      height: 100%;
+      min-height: 100vh;
+      background: var(--green-deep);
+      clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+      position: relative;
+    }
+    .hero-img-wrap img { width: 100%; height: 100%; object-fit: cover; opacity: 0.62; }
+    .hero-img-overlay { position: absolute; inset: 0; background: linear-gradient(135deg,rgba(26,46,26,.38),rgba(45,90,39,.18)); }
+    .hero-float {
+      position: absolute;
+      bottom: 3rem; left: 2.5rem;
+      background: rgba(250,248,243,.95);
+      backdrop-filter: blur(8px);
+      border-radius: 0.9rem;
+      padding: 1.1rem 1.4rem;
+      border: 1px solid rgba(74,138,62,.18);
+      max-width: 215px;
+      animation: fadeUp 0.8s 0.5s ease both;
+    }
+    .float-icon { font-size: 1.6rem; margin-bottom: 0.6rem; }
+    .float-title { font-family: 'Playfair Display', serif; font-size: 0.92rem; color: var(--green-deep); margin-bottom: 0.2rem; }
+    .float-sub   { font-size: 0.76rem; color: var(--muted); font-weight: 300; line-height: 1.4; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       MARQUEE
+    ═══════════════════════════════════════════════════════════════ */
+    .marquee-section { background: var(--green-deep); padding: 0.95rem 0; overflow: hidden; }
+    .marquee-track   { display: flex; gap: 3rem; animation: marquee 22s linear infinite; white-space: nowrap; }
+    .marquee-item    { display: flex; align-items: center; gap: 0.75rem; color: var(--green-pale); font-size: 0.82rem; font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; flex-shrink: 0; }
+    .marquee-dot     { color: var(--gold); }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       SERVICES
+    ═══════════════════════════════════════════════════════════════ */
+    .services-section { padding: 7rem 5rem; }
+    .services-header  { margin-bottom: 3.5rem; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: rgba(74,138,62,.12);
+      border: 1.5px solid rgba(74,138,62,.12);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .service-card {
+      background: var(--cream);
+      padding: 2.4rem;
+      position: relative;
+      transition: background 0.3s;
+      cursor: default;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--green-light);
+      transition: width 0.4s ease;
+    }
+    .service-card:hover { background: var(--green-mist); }
+    .service-card:hover::after { width: 100%; }
+    .svc-icon  { font-size: 1.9rem; margin-bottom: 1.1rem; display: block; }
+    .svc-title { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--green-deep); margin-bottom: 0.6rem; }
+    .svc-desc  { font-size: 0.86rem; line-height: 1.65; color: var(--muted); font-weight: 300; }
+    .svc-link  { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 1.1rem; font-size: 0.8rem; font-weight: 500; color: var(--green-mid); transition: gap 0.2s; }
+    .svc-link::after { content: '→'; }
+    .svc-link:hover { gap: 0.55rem; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       ABOUT
+    ═══════════════════════════════════════════════════════════════ */
+    .about-section { background: var(--green-deep); display: grid; grid-template-columns: 1fr 1fr; min-height: 580px; }
+    .about-img { position: relative; overflow: hidden; }
+    .about-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0.65; }
+    .about-content { padding: 5.5rem; display: flex; flex-direction: column; justify-content: center; }
+    .about-content .section-label { color: var(--green-pale); }
+    .about-content .section-label::before { background: var(--green-pale); }
+    .about-content h2 { color: var(--white); }
+    .about-content h2 em { color: var(--green-pale); }
+    .about-para { font-size: 0.95rem; line-height: 1.75; color: rgba(255,255,255,.6); font-weight: 300; margin-top: 1.3rem; }
+    .about-feats { margin-top: 2.2rem; display: flex; flex-direction: column; gap: 0.9rem; }
+    .about-feat  { display: flex; align-items: flex-start; gap: 0.9rem; font-size: 0.86rem; color: rgba(255,255,255,.7); line-height: 1.55; font-weight: 300; }
+    .feat-check  { width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--green-light); background: rgba(74,138,62,.2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--green-pale); flex-shrink: 0; margin-top: 1px; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       PROCESS
+    ═══════════════════════════════════════════════════════════════ */
+    .process-section { padding: 7rem 5rem; background: var(--white); }
+    .process-header  { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+    .process-steps   { display: grid; grid-template-columns: repeat(4,1fr); gap: 2rem; position: relative; }
+    .process-steps::before {
+      content: '';
+      position: absolute;
+      top: 1.45rem; left: 12%; right: 12%;
+      height: 1px;
+      background: repeating-linear-gradient(90deg, var(--green-pale) 0, var(--green-pale) 8px, transparent 8px, transparent 16px);
+    }
+    .step { text-align: center; padding: 0 0.8rem; }
+    .step-num {
+      width: 2.9rem; height: 2.9rem;
+      border-radius: 50%;
+      background: var(--green-mist);
+      border: 2px solid var(--green-pale);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; color: var(--green-mid);
+      margin: 0 auto 1.1rem;
+      position: relative; z-index: 1;
+      transition: all 0.3s;
+    }
+    .step:hover .step-num { background: var(--green-mid); border-color: var(--green-mid); color: var(--white); }
+    .step-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--green-deep); margin-bottom: 0.45rem; }
+    .step-desc  { font-size: 0.81rem; line-height: 1.6; color: var(--muted); font-weight: 300; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       TESTIMONIALS
+    ═══════════════════════════════════════════════════════════════ */
+    .testimonials { background: var(--green-mist); padding: 7rem 5rem; position: relative; overflow: hidden; }
+    .testimonials::before {
+      content: '"';
+      position: absolute; top: -2.5rem; left: 3.5rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 18rem; color: var(--green-pale);
+      line-height: 1; pointer-events: none; z-index: 0;
+    }
+    .testimonials > * { position: relative; z-index: 1; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.8rem; margin-top: 3.2rem; }
+    .t-card {
+      background: var(--white);
+      border-radius: 1rem;
+      padding: 2rem;
+      border: 1px solid rgba(74,138,62,.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .t-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(26,46,26,.07); }
+    .stars     { color: var(--gold); font-size: 0.88rem; letter-spacing: 2px; margin-bottom: 0.9rem; }
+    .t-text    { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.95rem; line-height: 1.65; color: var(--green-deep); margin-bottom: 1.4rem; }
+    .t-author  { display: flex; align-items: center; gap: 0.75rem; }
+    .t-avatar  { width: 34px; height: 34px; border-radius: 50%; background: var(--green-mid); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--white); font-weight: 500; flex-shrink: 0; }
+    .t-name    { font-size: 0.83rem; font-weight: 500; color: var(--green-deep); }
+    .t-loc     { font-size: 0.76rem; color: var(--muted); font-weight: 300; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       CONTACT FORM
+       NOTE: Form data is submitted to the backend via Fetch API.
+             POST /api/quote  →  backend.js handles persistence + email
+    ═══════════════════════════════════════════════════════════════ */
+    .contact-section {
+      background: var(--green-mid);
+      padding: 7rem 5rem;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-ring {
+      position: absolute; right: -8rem; top: 50%; transform: translateY(-50%);
+      width: 580px; height: 580px; border-radius: 50%;
+      border: 75px solid rgba(255,255,255,.04);
+      pointer-events: none;
+    }
+    .contact-section .section-label { color: var(--green-pale); }
+    .contact-section .section-label::before { background: var(--green-pale); }
+    .contact-section h2 { color: var(--white); }
+    .contact-section h2 em { color: var(--green-pale); }
+    .cta-desc { color: rgba(255,255,255,.65); font-size: 0.95rem; line-height: 1.72; font-weight: 300; margin-top: 1.1rem; }
+ 
+    /* Form card */
+    .form-card {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 1rem;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .form-group { margin-bottom: 0.95rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,.6);
+      margin-bottom: 0.38rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 0.5rem;
+      padding: 0.68rem 1rem;
+      font-size: 0.88rem;
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input::placeholder,
+    .form-group textarea::placeholder { color: rgba(255,255,255,.3); }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--green-pale); }
+    .form-group select option { background: var(--green-deep); color: var(--white); }
+    .form-group textarea { resize: none; }
+ 
+    /* Validation error */
+    .field-error { font-size: 0.73rem; color: #ffb3ae; margin-top: 0.25rem; display: none; }
+    .form-group.invalid input,
+    .form-group.invalid select,
+    .form-group.invalid textarea { border-color: #ff7b6e; }
+    .form-group.invalid .field-error { display: block; }
+ 
+    /* Submit */
+    #submitBtn {
+      width: 100%;
+      background: var(--white);
+      color: var(--green-deep);
+      border: none;
+      border-radius: 3rem;
+      padding: 0.88rem;
+      font-size: 0.93rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 0.4rem;
+    }
+    #submitBtn:hover:not(:disabled)  { background: var(--green-pale); transform: translateY(-1px); }
+    #submitBtn:disabled { opacity: 0.7; cursor: not-allowed; }
+    #formMessage {
+      margin-top: 0.8rem;
+      font-size: 0.83rem;
+      text-align: center;
+      min-height: 1.2rem;
+    }
+    #formMessage.success { color: #a8f0c6; }
+    #formMessage.error   { color: #ffb3ae; }
+ 
+    /* ═══════════════════════════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════════════════════════ */
+    footer { background: var(--green-deep); padding: 5rem 5rem 2.5rem; color: rgba(255,255,255,.55); }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 3.5rem; margin-bottom: 3.5rem; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--white); display: block; margin-bottom: 1rem; }
+    .footer-logo span { color: var(--green-light); font-style: italic; }
+    .footer-desc { font-size: 0.83rem; line-height: 1.65; font-weight: 300; max-width: 255px; }
+    .footer-col h4 { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green-pale); margin-bottom: 1.1rem; font-weight: 500; }
+    .footer-col ul  { list-style: none; }
+    .footer-col li  { margin-bottom: 0.55rem; }
+    .footer-col a   { font-size: 0.83rem; color: rgba(255,255,255,.48); font-weight: 300; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--green-pale); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,.28);
+    }
+    .socials { display: flex; gap: 0.8rem; }
+    .social-btn {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,.38);
+      transition: all 0.2s;
+    }
+    .social-btn:hover { border-color: var(--green-light); color: var(--green-pale); }
+ 
+    /* ─── KEYFRAMES ─────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+ 
+<!-- ════════════════════════════════════════════
+     NAVIGATION
+════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="logo">Arbor<span>Co</span></div>
+  <ul>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#contact" class="nav-cta">Get a Quote</a></li>
+  </ul>
+</nav>
+ 
+<!-- ════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">Certified Arborists · Est. 2009</div>
+    <h1>Caring for the <em>city's</em> oldest residents</h1>
+    <p class="hero-desc">Urban trees are living infrastructure. We provide expert trimming, health assessments, and emergency care to keep your city's canopy thriving for generations.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">Book an Assessment</a>
+      <a href="#services" class="btn-ghost">Our Services</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">4,200+</div>
+        <div class="stat-label">Trees maintained</div>
+      </div>
+      <div>
+        <div class="stat-num">15 yrs</div>
+        <div class="stat-label">Urban expertise</div>
+      </div>
+      <div>
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Client satisfaction</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <img src="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?w=900&q=80" alt="Urban tree canopy" />
+      <div class="hero-img-overlay"></div>
+    </div>
+    <div class="hero-float">
+      <div class="float-icon">🌳</div>
+      <div class="float-title">Free Tree Health Report</div>
+      <div class="float-sub">Comprehensive diagnostics included with every visit</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ════════════════════════════════════════════
+     MARQUEE
+════════════════════════════════════════════ -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Crown Reduction</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Disease Diagnosis</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Root Management</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Storm Response</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Tree Planting</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Stump Removal</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Cable Bracing</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> ISA Certified Arborists</span>
+    <!-- Duplicate for seamless loop -->
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Crown Reduction</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Disease Diagnosis</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Root Management</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Storm Response</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Tree Planting</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Stump Removal</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> Cable Bracing</span>
+    <span class="marquee-item"><span class="marquee-dot">✦</span> ISA Certified Arborists</span>
+  </div>
+</div>
+ 
+<!-- ════════════════════════════════════════════
+     SERVICES
+════════════════════════════════════════════ -->
+<section class="services-section" id="services">
+  <div class="services-header">
+    <div class="section-label">What We Do</div>
+    <h2>Expert care for <em>every</em> tree</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <span class="svc-icon">✂️</span>
+      <div class="svc-title">Crown Trimming & Pruning</div>
+      <p class="svc-desc">Precision pruning that improves structure, light penetration, and airflow while preserving natural form. We work to ISA standards on all species.</p>
+      <a href="#contact" class="svc-link">Learn more</a>
+    </div>
+    <div class="service-card reveal d1">
+      <span class="svc-icon">🔬</span>
+      <div class="svc-title">Health & Disease Assessment</div>
+      <p class="svc-desc">Thorough inspections for pests, fungal infections, and structural defects. Early diagnosis saves trees and protects surrounding property.</p>
+      <a href="#contact" class="svc-link">Learn more</a>
+    </div>
+    <div class="service-card reveal d2">
+      <span class="svc-icon">🌱</span>
+      <div class="svc-title">Planting & Establishment</div>
+      <p class="svc-desc">Species selection, correct placement, and soil preparation for long-term vitality. We match the right tree to your urban microclimate.</p>
+      <a href="#contact" class="svc-link">Learn more</a>
+    </div>
+    <div class="service-card reveal d1">
+      <span class="svc-icon">⚡</span>
+      <div class="svc-title">Emergency Storm Response</div>
+      <p class="svc-desc">24/7 rapid response for fallen limbs and hazardous trees after severe weather. Safety-first protocols for busy urban environments.</p>
+      <a href="#contact" class="svc-link">Learn more</a>
+    </div>
+    <div class="service-card reveal d2">
+      <span class="svc-icon">🪵</span>
+      <div class="svc-title">Tree Removal & Stump Grinding</div>
+      <p class="svc-desc">Safe, controlled removal of dead or hazardous trees. Complete stump grinding leaves your site clean and ready for replanting.</p>
+      <a href="#contact" class="svc-link">Learn more</a>
+    </div>
+    <div class="service-card reveal d3">
+      <span class="svc-icon">🔗</span>
+      <div class="svc-title">Cabling & Structural Support</div>
+      <p class="svc-desc">High-tension cable systems that support structurally compromised trees, extending their safe life in urban spaces.</p>
+      <a href="#contact" class="svc-link">Learn more</a>
+    </div>
+  </div>
+</section>
+ 
+<!-- ════════════════════════════════════════════
+     ABOUT
+════════════════════════════════════════════ -->
+<section class="about-section" id="about">
+  <div class="about-img">
+    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800&q=80" alt="Arborist at work" />
+  </div>
+  <div class="about-content">
+    <div class="section-label">Who We Are</div>
+    <h2>Urban experts who <em>understand</em> your trees</h2>
+    <p class="about-para">ArborCo was founded by certified arborists who believed city trees deserved the same depth of care as those in the wildest forests. Since 2009, we've grown into the region's most trusted urban tree specialist.</p>
+    <div class="about-feats">
+      <div class="about-feat"><span class="feat-check">✓</span>All staff are ISA Certified Arborists with minimum 5 years of urban experience.</div>
+      <div class="about-feat"><span class="feat-check">✓</span>Fully insured with comprehensive liability coverage for residential and municipal contracts.</div>
+      <div class="about-feat"><span class="feat-check">✓</span>Climate-conscious — we plant two trees for every one we remove.</div>
+      <div class="about-feat"><span class="feat-check">✓</span>Transparent pricing with detailed written assessments before any work begins.</div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ════════════════════════════════════════════
+     PROCESS
+════════════════════════════════════════════ -->
+<section class="process-section" id="process">
+  <div class="process-header">
+    <div>
+      <div class="section-label">How It Works</div>
+      <h2>Simple, <em>transparent</em> process</h2>
+    </div>
+    <a href="#contact" class="btn-primary">Start Today →</a>
+  </div>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">1</div>
+      <div class="step-title">Book a Consultation</div>
+      <p class="step-desc">Schedule a free on-site visit. Our arborist assesses your trees and discusses your goals in person.</p>
+    </div>
+    <div class="step reveal d1">
+      <div class="step-num">2</div>
+      <div class="step-title">Receive Your Report</div>
+      <p class="step-desc">A full written health report and itemised quote with clear options — no hidden costs.</p>
+    </div>
+    <div class="step reveal d2">
+      <div class="step-num">3</div>
+      <div class="step-title">Work Begins</div>
+      <p class="step-desc">Our team arrives on schedule, works safely and efficiently, and leaves your site completely clean.</p>
+    </div>
+    <div class="step reveal d3">
+      <div class="step-num">4</div>
+      <div class="step-title">Ongoing Care Plan</div>
+      <p class="step-desc">We set up a seasonal maintenance schedule so your trees receive consistent, preventative care year-round.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- ════════════════════════════════════════════
+     TESTIMONIALS
+════════════════════════════════════════════ -->
+<section class="testimonials" id="testimonials">
+  <div class="section-label">Client Stories</div>
+  <h2>Trusted by homeowners <em>&amp;</em> cities alike</h2>
+  <div class="testimonials-grid">
+    <div class="t-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="t-text">"The team identified a fungal infection our previous contractor had missed entirely. Quick, professional, and genuinely passionate about trees."</div>
+      <div class="t-author">
+        <div class="t-avatar">SR</div>
+        <div><div class="t-name">Sophia R.</div><div class="t-loc">Homeowner, Gurgaon</div></div>
+      </div>
+    </div>
+    <div class="t-card reveal d1">
+      <div class="stars">★★★★★</div>
+      <div class="t-text">"We manage 300+ trees across our business park. ArborCo handles everything seamlessly. The seasonal reports are genuinely useful for our board."</div>
+      <div class="t-author">
+        <div class="t-avatar">AK</div>
+        <div><div class="t-name">Anand K.</div><div class="t-loc">Facilities Director, DLF Park</div></div>
+      </div>
+    </div>
+    <div class="t-card reveal d2">
+      <div class="stars">★★★★★</div>
+      <div class="t-text">"After the monsoon storm, they were on-site within 3 hours. Cleared everything safely, including a massive oak leaning toward our boundary wall."</div>
+      <div class="t-author">
+        <div class="t-avatar">PM</div>
+        <div><div class="t-name">Priya M.</div><div class="t-loc">Resident, Sector 56</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- ════════════════════════════════════════════
+     CONTACT / QUOTE FORM
+     Submits to: POST http://localhost:3000/api/quote
+     Response  : { success: true, id: "QT-xxxx" }
+════════════════════════════════════════════ -->
+<section class="contact-section" id="contact">
+  <div class="cta-ring"></div>
+  <div>
+    <div class="section-label">Get in Touch</div>
+    <h2>Book your free <em>tree assessment</em> today</h2>
+    <p class="cta-desc">Our arborists will visit, evaluate, and provide a full written report — completely free of charge. Most appointments available within 48 hours.</p>
+  </div>
+ 
+  <div class="form-card">
+    <form id="quoteForm" novalidate>
+      <div class="form-row">
+        <div class="form-group" id="grp-firstName">
+          <label for="firstName">First Name</label>
+          <input type="text" id="firstName" name="firstName" placeholder="Arjun" autocomplete="given-name" />
+          <div class="field-error">Please enter your first name.</div>
+        </div>
+        <div class="form-group" id="grp-lastName">
+          <label for="lastName">Last Name</label>
+          <input type="text" id="lastName" name="lastName" placeholder="Sharma" autocomplete="family-name" />
+          <div class="field-error">Please enter your last name.</div>
+        </div>
+      </div>
+ 
+      <div class="form-group" id="grp-email">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="arjun@example.com" autocomplete="email" />
+        <div class="field-error">Please enter a valid email address.</div>
+      </div>
+ 
+      <div class="form-group" id="grp-phone">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" />
+        <div class="field-error">Please enter your phone number.</div>
+      </div>
+ 
+      <div class="form-group" id="grp-service">
+        <label for="service">Service Needed</label>
+        <select id="service" name="service">
+          <option value="">Select a service…</option>
+          <option value="pruning">Crown Trimming &amp; Pruning</option>
+          <option value="health">Health &amp; Disease Assessment</option>
+          <option value="planting">Tree Planting</option>
+          <option value="emergency">Emergency Response</option>
+          <option value="removal">Tree Removal</option>
+          <option value="cabling">Cabling &amp; Bracing</option>
+          <option value="consultation">General Consultation</option>
+        </select>
+        <div class="field-error">Please select a service.</div>
+      </div>
+ 
+      <div class="form-group">
+        <label for="notes">Additional Notes</label>
+        <textarea id="notes" name="notes" rows="2" placeholder="Describe your trees or any concerns…"></textarea>
+      </div>
+ 
+      <button type="submit" id="submitBtn">Request Free Assessment →</button>
+      <div id="formMessage"></div>
+    </form>
+  </div>
+</section>
+ 
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <span class="footer-logo">Arbor<span>Co</span></span>
+      <p class="footer-desc">Urban tree care specialists serving residential, commercial, and municipal clients since 2009. ISA Certified. Fully insured.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#">Crown Pruning</a></li>
+        <li><a href="#">Health Assessment</a></li>
+        <li><a href="#">Tree Planting</a></li>
+        <li><a href="#">Emergency Care</a></li>
+        <li><a href="#">Tree Removal</a></li>
+        <li><a href="#">Cabling &amp; Bracing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Our Team</a></li>
+        <li><a href="#">Certifications</a></li>
+        <li><a href="#">Case Studies</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:hello@arborco.in">hello@arborco.in</a></li>
+        <li><a href="tel:+919876543210">+91 98765 43210</a></li>
+        <li><a href="#">Gurgaon, Haryana</a></li>
+        <li><a href="#">Mon–Sat, 7am–6pm</a></li>
+        <li><a href="#">24/7 Emergency Line</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 ArborCo Urban Tree Maintenance. All rights reserved.</span>
+    <div class="socials">
+      <a href="#" class="social-btn">in</a>
+      <a href="#" class="social-btn">fb</a>
+      <a href="#" class="social-btn">ig</a>
+      <a href="#" class="social-btn">yt</a>
+    </div>
+  </div>
+</footer>
+ 
+<!-- ════════════════════════════════════════════
+     JAVASCRIPT
+     Responsibilities:
+     1. Scroll-reveal observer
+     2. Navbar shadow on scroll
+     3. Client-side form validation
+     4. Fetch API call to backend  POST /api/quote
+════════════════════════════════════════════ -->
+<script>
+  /* 1. Scroll-reveal ─────────────────────────────────────────── */
+  const observer = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.12 }
+  );
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+ 
+  /* 2. Navbar shadow ──────────────────────────────────────────── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.boxShadow =
+      window.scrollY > 20 ? '0 2px 18px rgba(26,46,26,.09)' : 'none';
+  });
+ 
+  /* 3. Client-side validation helper ─────────────────────────── */
+  function validate(id, condition) {
+    const grp = document.getElementById('grp-' + id);
+    if (!grp) return condition; // textarea has no group id
+    grp.classList.toggle('invalid', !condition);
+    return condition;
+  }
+ 
+  /* 4. Form submission → backend API ─────────────────────────── */
+  document.getElementById('quoteForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+ 
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName  = document.getElementById('lastName').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const phone     = document.getElementById('phone').value.trim();
+    const service   = document.getElementById('service').value;
+    const notes     = document.getElementById('notes').value.trim();
+ 
+    // Validate fields
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const v1 = validate('firstName', firstName.length > 0);
+    const v2 = validate('lastName',  lastName.length > 0);
+    const v3 = validate('email',     emailRegex.test(email));
+    const v4 = validate('phone',     phone.length >= 7);
+    const v5 = validate('service',   service !== '');
+ 
+    if (!(v1 && v2 && v3 && v4 && v5)) return;
+ 
+    // Disable button, show loading
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('formMessage');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    msg.textContent = '';
+    msg.className = '';
+ 
+    // ─── API Call to Backend ──────────────────────────────────
+    // Endpoint : POST http://localhost:3000/api/quote
+    // Handled by: backend.js  →  router.post('/api/quote', ...)
+    // ──────────────────────────────────────────────────────────
+    try {
+      const response = await fetch('http://localhost:3000/api/quote', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ firstName, lastName, email, phone, service, notes })
+      });
+ 
+      const data = await response.json();
+ 
+      if (response.ok && data.success) {
+        btn.textContent = '✓ Request Sent!';
+        msg.textContent = `Thank you, ${firstName}! Your quote ID is ${data.id}. We'll contact you within 24 hours.`;
+        msg.className = 'success';
+        document.getElementById('quoteForm').reset();
+      } else {
+        throw new Error(data.message || 'Server error');
+      }
+    } catch (err) {
+      btn.disabled  = false;
+      btn.textContent = 'Request Free Assessment →';
+      msg.textContent = `Error: ${err.message}. Please try again or call us directly.`;
+      msg.className = 'error';
+    }
+  });
+</script>
+ 
+</body>
+</html>
